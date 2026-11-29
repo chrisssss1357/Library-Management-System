@@ -1,0 +1,121 @@
+package com.example.librarymanagementsystem.mapper;
+
+import com.example.librarymanagementsystem.domain.BookLoanStatus;
+import com.example.librarymanagementsystem.exception.BookException;
+import com.example.librarymanagementsystem.modal.Book;
+import com.example.librarymanagementsystem.modal.Genre;
+import com.example.librarymanagementsystem.payload.dto.BookDTO;
+import com.example.librarymanagementsystem.repository.BookLoanRepository;
+import com.example.librarymanagementsystem.repository.GenreRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+
+@Component
+@RequiredArgsConstructor
+public class BookMapper {
+
+    private final GenreRepository genreRepository;
+    private final BookLoanRepository bookLoanRepository;
+
+
+    public BookDTO toDTO(Book book) {
+        if (book == null) {
+            return null;
+        }
+
+        BookDTO dto = new BookDTO();
+        dto.setId(book.getId());
+        dto.setIsbn(book.getIsbn());
+        dto.setTitle(book.getTitle());
+        dto.setAuthor(book.getAuthor());
+
+        // Map genre information
+        if (book.getGenre() != null) {
+            dto.setGenreId(book.getGenre().getId());
+            dto.setGenreName(book.getGenre().getName());
+            dto.setGenreCode(book.getGenre().getCode());
+        }
+
+        dto.setPublisher(book.getPublisher());
+        dto.setPublicationDate(book.getPublicationDate());
+        dto.setLanguage(book.getLanguage());
+        dto.setPages(book.getPages());
+        dto.setDescription(book.getDescription());
+        dto.setTotalCopies(book.getTotalCopies());
+        dto.setAvailableCopies(book.getAvailableCopies());
+        dto.setPrice(book.getPrice());
+        dto.setCoverImageUrl(book.getCoverImageUrl());
+        dto.setActive(book.getActive());
+        dto.setCreatedAt(book.getCreatedAt());
+        dto.setUpdatedAt(book.getUpdatedAt());
+
+        return dto;
+    }
+
+
+    public Book toEntity(BookDTO dto) throws BookException {
+        if (dto == null) {
+            return null;
+        }
+
+        Book book = new Book();
+        book.setId(dto.getId());
+        book.setIsbn(dto.getIsbn());
+        book.setTitle(dto.getTitle());
+        book.setAuthor(dto.getAuthor());
+
+        // Map genre - fetch from database using genreId
+        if (dto.getGenreId() != null) {
+            Genre genre = genreRepository.findById(dto.getGenreId())
+                    .orElseThrow(() -> new BookException("Genre with ID " + dto.getGenreId() + " not found"));
+            book.setGenre(genre);
+        }
+
+        book.setPublisher(dto.getPublisher());
+        book.setPublicationDate(dto.getPublicationDate());
+        book.setLanguage(dto.getLanguage());
+        book.setPages(dto.getPages());
+        book.setDescription(dto.getDescription());
+        book.setTotalCopies(dto.getTotalCopies());
+        book.setAvailableCopies(dto.getAvailableCopies());
+        book.setPrice(dto.getPrice());
+        book.setCoverImageUrl(dto.getCoverImageUrl());
+        book.setActive(true); // Default to active
+
+
+        return book;
+    }
+
+
+    public void updateEntityFromDTO(BookDTO dto, Book book) throws BookException {
+        if (dto == null || book == null) {
+            return;
+        }
+
+        // ISBN should not be updated
+        book.setTitle(dto.getTitle());
+        book.setAuthor(dto.getAuthor());
+
+        // Update genre if provided
+        if (dto.getGenreId() != null) {
+            Genre genre = genreRepository.findById(dto.getGenreId())
+                    .orElseThrow(() -> new BookException("Genre with ID " + dto.getGenreId() + " not found"));
+            book.setGenre(genre);
+        }
+
+        book.setPublisher(dto.getPublisher());
+        book.setPublicationDate(dto.getPublicationDate());
+        book.setLanguage(dto.getLanguage());
+        book.setPages(dto.getPages());
+        book.setDescription(dto.getDescription());
+        book.setTotalCopies(dto.getTotalCopies());
+        book.setAvailableCopies(dto.getAvailableCopies());
+        book.setPrice(dto.getPrice());
+        book.setCoverImageUrl(dto.getCoverImageUrl());
+
+        if (dto.getActive() != null) {
+            book.setActive(dto.getActive());
+        }
+    }
+}

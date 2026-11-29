@@ -1,0 +1,70 @@
+package com.example.librarymanagementsystem.modal;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "notification_settings")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class NotificationSettings {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
+
+    @Builder.Default
+    @Column(name = "email_enabled", nullable = false)
+    private Boolean emailEnabled = true;
+
+    @Builder.Default
+    @Column(name = "push_enabled", nullable = false)
+    private Boolean pushEnabled = false;
+
+    @Builder.Default
+    @Column(name = "book_reminders_enabled", nullable = false)
+    private Boolean bookRemindersEnabled = true;
+
+    @Builder.Default
+    @Column(name = "due_date_alerts_enabled", nullable = false)
+    private Boolean dueDateAlertsEnabled = true;
+
+    @Builder.Default
+    @Column(name = "new_arrivals_enabled", nullable = false)
+    private Boolean newArrivalsEnabled = true;
+
+    @Builder.Default
+    @Column(name = "recommendations_enabled", nullable = false)
+    private Boolean recommendationsEnabled = true;
+
+    @Builder.Default
+    @Column(name = "marketing_emails_enabled", nullable = false)
+    private Boolean marketingEmailsEnabled = false;
+
+    @Builder.Default
+    @Column(name = "reservation_notifications_enabled", nullable = false)
+    private Boolean reservationNotificationsEnabled = true;
+
+    @Builder.Default
+    @Column(name = "subscription_notifications_enabled", nullable = false)
+    private Boolean subscriptionNotificationsEnabled = true;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+}
